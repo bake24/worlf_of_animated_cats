@@ -27,6 +27,8 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+
 const isExpanded = ref(false)
 const currentImage = ref('https://cataas.com/cat/says/Hello!')
 const isLoading = ref(false)
@@ -63,7 +65,16 @@ const refreshImage = async () => {
     }
     
     const data = await response.json()
-    currentImage.value = `https://cataas.com/cat/${data._id}`
+    console.log('API Response:', data) // Для отладки
+    
+    // Проверяем, что _id существует и не undefined
+    if (data._id && data._id !== 'undefined') {
+      currentImage.value = `https://cataas.com/cat/${data._id}`
+    } else {
+      // Fallback: используем случайный параметр
+      const randomId = Math.random().toString(36).substring(7)
+      currentImage.value = `https://cataas.com/cat?${randomId}`
+    }
   } catch (error) {
     console.error('Error fetching cat image:', error)
     currentImage.value = 'https://cataas.com/cat/says/Error!'
